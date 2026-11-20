@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Request, HTTPException, Form
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
@@ -62,4 +62,24 @@ def get_index(request: Request):
         request=request,
         name="index.html",
         context={"events": events}
+    )
+
+@app.get("/events/new", response_class=HTMLResponse)
+def get_new_event_form(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="new_event.html"
+    )
+
+@app.post("events/new")
+def create_event(title: str = Form(), seats: int = Form()):
+    new_event = {
+        "id": len(events) + 1,
+        "title": title,
+        "seats": seats
+    }
+    events.append(new_event)
+    return RedirectResponse(
+        url="/",
+        status_code=303
     )
