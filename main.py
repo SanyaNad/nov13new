@@ -71,12 +71,14 @@ def get_new_event_form(request: Request):
         name="new_event.html"
     )
 
-@app.post("events/new")
-def create_event(title: str = Form(), seats: int = Form()):
+@app.post("/events/new")
+def create_event(title: str = Form(), direction: str = Form(), seats: int = Form(), status: str = Form()):
     new_event = {
         "id": len(events) + 1,
         "title": title,
-        "seats": seats
+        "direction": direction,
+        "seats": seats,
+        "status": status
     }
     events.append(new_event)
     return RedirectResponse(
