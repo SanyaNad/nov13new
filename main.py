@@ -14,7 +14,7 @@ events = [
         "seats": 5,
         "status": "Открыта"
     },
-{
+    {
         "id": 2,
         "title": "Космический квест",
         "direction": "Информатика",
@@ -37,6 +37,10 @@ class Event(BaseModel):
     seats: int
     status: str
 
+class EventCreate(BaseModel):
+    title: str
+    seats: int
+
 @app.get("/api/events", response_model=list[Event])
 def get_events():
     return events
@@ -56,6 +60,23 @@ def get_event_open():
 
     return open_events
 
+@app.post("/api/events", response_model=Event, status_code=201)
+def create_api_event(event: EventCreate):
+    if event.seats > 0:
+        status = "Открыта"
+    else:
+        status = "Регистрация завершена"
+
+    new_event = {
+        "id": len(events) + 1,
+        "title": event.title,
+        "direction": "Общее",
+        "seats": event.seats,
+        "status": status
+    }
+    events.append(new_event)
+    return new_event
+
 @app.get("/", response_class=HTMLResponse)
 def get_index(request: Request):
     return templates.TemplateResponse(
@@ -72,7 +93,12 @@ def get_new_event_form(request: Request):
     )
 
 @app.post("/events/new")
-def create_event(title: str = Form(), direction: str = Form(), seats: int = Form(), status: str = Form()):
+def create_event(title: str = Form(), direction: str = Form(), seats: int = Form()):
+    if seats > 0:
+        status = "Открыта"
+    else:
+        status = "Регистрация завершена"
+
     new_event = {
         "id": len(events) + 1,
         "title": title,
